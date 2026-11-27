@@ -41,6 +41,9 @@ class Settings:
     def save(self) -> None:
         Settings.path().write_text(json.dumps(asdict(self), indent=2), 'utf-8')
 
+    def pad(self, unit: str) -> float:
+        return inkex.units.convert_unit(f'{self.padding}{self.unit}', unit)
+
 
 class PressFitter(inkex.EffectExtension):
     def add_arguments(self, pars: 'ArgumentParser') -> None:
@@ -61,20 +64,21 @@ class PressFitter(inkex.EffectExtension):
             return
 
         cfg = Settings.load()
-        padding = self.pad(cfg)
 
         try:
-            gap = self.call_tool(padding)
+            gap = self.call_tool(cfg.pad('px'))
         except (subprocess.CalledProcessError, ValueError, OSError) as error:
             detail = getattr(error, 'stderr', '') or str(error)
             inkex.errormsg(f'ERROR: {detail.strip()}')
             return
 
         if gap < 0.0:  # if -1, no other objects / obstacles found
+            padding = cfg.pad(self.svg.unit)
             offset = self.dist_to_border(self.options.action, padding)
             if offset[0] or offset[1]:  # ignore (0, 0)
                 self.move(offset)
         elif gap > 0.0:  # if 0, no need to move, already at the limit
+            gap = inkex.units.convert_unit(f'{gap}', self.svg.unit)
             if self.options.action == 'left':
                 self.move((-gap, 0))
             elif self.options.action == 'right':
@@ -85,10 +89,6 @@ class PressFitter(inkex.EffectExtension):
                 self.move((0, gap))
 
         # inkex.utils.errormsg('')
-
-    def pad(self, cfg: Settings) -> float:
-        # return inkex.units.convert_unit(f'{cfg.padding}{cfg.unit}', 'px')
-        return self.svg.viewport_to_unit(f'{cfg.padding}{cfg.unit}')
 
     def dist_to_border(self, direction: str, padding: float) \
             -> tuple[float, float]:
@@ -127,7 +127,7 @@ class PressFitter(inkex.EffectExtension):
     def move(self, delta: tuple[float, float]) -> None:
         mv = Transform(translate=delta)
         for elem in self.svg.selection:
-            elem.transform = mv @ elem.transform
+            elem.transform = mv.add_matrix(elem.transform)
 
 
 if __name__ == '__main__':
