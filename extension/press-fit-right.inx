@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
+  <name>Snap Right</name>
+  <id>com.example.press-fit.right</id>
+
+  <param name="action" type="string" gui-hidden="true">right</param>
+
+  <effect>
+    <object-type>all</object-type>
+    <effects-menu>
+      <submenu _name="Press Fit"/>
+    </effects-menu>
+  </effect>
+
+  <script>
+    <command location="inx" interpreter="python">press-fit.py</command>
+  </script>
+</inkscape-extension>
