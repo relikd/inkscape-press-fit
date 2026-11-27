@@ -1,6 +1,8 @@
 # Press-Fit
 
-Inkscape plugin for object alignment (respects object shapes).
+Inkscape plugin for object alignment (respects object shapes, keeps padding).
+
+![](screenshot.gif)
 
 
 ## Install
