@@ -127,7 +127,10 @@ class PressFitter(inkex.EffectExtension):
     def move(self, delta: tuple[float, float]) -> None:
         mv = Transform(translate=delta)
         for elem in self.svg.selection:
-            elem.transform = mv.add_matrix(elem.transform)
+            try:
+                elem.transform = mv @ elem.transform
+            except TypeError:
+                elem.transform = mv * elem.transform
 
 
 if __name__ == '__main__':
