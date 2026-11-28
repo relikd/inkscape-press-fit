@@ -15,7 +15,7 @@
   <param name="interval" type="float" min="0.001" max="10000" precision="3" _gui-text="Sampling interval (px)">0.2</param>
   <param name="tolerance" type="float" min="0.001" max="10000" precision="3" _gui-text="Curve tolerance (px)">0.05</param>
 
-  <effect>
+  <effect needs-live-preview="false">
     <object-type>all</object-type>
     <effects-menu>
       <submenu _name="Press Fit"/>
