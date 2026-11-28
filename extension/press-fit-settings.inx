@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
   <name>Settings</name>
-  <id>com.example.press-fit.settings</id>
+  <id>de.relikd.press-fit.settings</id>
 
   <param name="action" type="string" gui-hidden="true">settings</param>
   <param name="padding" type="float" min="0" max="10000" precision="2" _gui-text="Padding">0</param>

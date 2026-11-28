@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
   <name>Snap Left</name>
-  <id>com.example.press-fit.left</id>
+  <id>de.relikd.press-fit.left</id>
 
   <param name="action" type="string" gui-hidden="true">left</param>
 

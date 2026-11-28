@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
   <name>Snap</name>
-  <id>com.example.press-fit.any</id>
+  <id>de.relikd.press-fit.any</id>
 
   <param name="action" type="optiongroup" appearance="radio" gui-text="Snap Direction">
     <option value="left">← Left</option>

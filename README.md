@@ -80,35 +80,35 @@ insert this:
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Left</property>
-    <property name="action-name">app.com.example.press-fit.left</property>
+    <property name="action-name">app.de.relikd.press-fit.left</property>
     <property name="icon-name">press-fit-left-symbolic</property>
   </object>
 </child>
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Up</property>
-    <property name="action-name">app.com.example.press-fit.up</property>
+    <property name="action-name">app.de.relikd.press-fit.up</property>
     <property name="icon-name">press-fit-up-symbolic</property>
   </object>
 </child>
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Down</property>
-    <property name="action-name">app.com.example.press-fit.down</property>
+    <property name="action-name">app.de.relikd.press-fit.down</property>
     <property name="icon-name">press-fit-down-symbolic</property>
   </object>
 </child>
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Right</property>
-    <property name="action-name">app.com.example.press-fit.right</property>
+    <property name="action-name">app.de.relikd.press-fit.right</property>
     <property name="icon-name">press-fit-right-symbolic</property>
   </object>
 </child>
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Settings</property>
-    <property name="action-name">app.com.example.press-fit.settings</property>
+    <property name="action-name">app.de.relikd.press-fit.settings</property>
     <property name="icon-name">press-fit-settings-symbolic</property>
   </object>
 </child>
@@ -125,7 +125,7 @@ Alternatively, you can use this instead of the 4 direction buttons:
 <child>
   <object class="GtkToolButton">
     <property name="tooltip-text">Press-Fit: Any</property>
-    <property name="action-name">app.com.example.press-fit.any</property>
+    <property name="action-name">app.de.relikd.press-fit.any</property>
     <property name="icon-name">press-fit-any-symbolic</property>
   </object>
 </child>
