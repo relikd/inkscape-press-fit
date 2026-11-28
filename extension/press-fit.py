@@ -1,3 +1,5 @@
+__version__ = '2026-11-27'
+
 import os
 import json
 import subprocess  # noqa: S404

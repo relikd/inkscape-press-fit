@@ -1,3 +1,4 @@
+// version: 2026-11-27
 use serde::Deserialize;
 use usvg::{Node, Path, Tree};
 use usvg::tiny_skia_path::PathSegment;

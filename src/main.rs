@@ -1,3 +1,4 @@
+// version: 2026-11-27
 use serde::Deserialize;
 use std::io::{self, Read};
 use usvg::{Options, Tree};
