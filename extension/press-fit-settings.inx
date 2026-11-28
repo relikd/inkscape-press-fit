@@ -18,7 +18,7 @@
   <effect needs-live-preview="false">
     <object-type>all</object-type>
     <effects-menu>
-      <submenu _name="Press Fit"/>
+      <submenu name="Press Fit"/>
     </effects-menu>
   </effect>
 
