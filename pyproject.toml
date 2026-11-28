@@ -1,0 +1,16 @@
+[project]
+name = "inkscape-press-fit"
+version = "1.0.0"
+requires-python = ">=3.9"
+
+[tool.zuban]
+python_version = "3.9"
+strict = true
+disallow_untyped_calls = false
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
+check_untyped_defs = true
+warn_return_any = true
+show_error_codes = true
+warn_unused_ignores = true
