@@ -9,6 +9,10 @@ Inkscape plugin for object alignment (respects object shapes, keeps padding).
 
 Sorry for these complicated instructions, but Inkscape does not offer an easy way to install extensions.
 
+Before you continue, consider if you want to install as symlink (see below) which allows much easier updates!
+
+In either case, these are the main steps:
+
 
 ### 1. compile rust
 
@@ -18,24 +22,30 @@ Run
 cargo build --release
 ```
 
+This binary contains the main logic: the code for object alignment.
+Everything else (following sections) is there to call this binary.
+
+The build folder will be a couple 100 MB in size, wheras the actually binary is only 2 MB.
+You can delete the `target` folder after you moved the rust binary somewhere else (step 2).
+
 
 ### 2. copy extension
 
-Copy the content of `extension/` to:
+Copy the contents of `extension/` to:
 
 ```
 Mac: ~/Library/Application Support/org.inkscape.Inkscape/config/inkscape/extensions/
 Linux: ~/.config/inkscape/extensions/
 ```
 
-You can create a subfolder if you want (e.g., "press-fit").
+Optional: You can create a subfolder if you want (e.g., "press-fit").
 
-Copy the rust binary (`target/release/press-fit`) into the same folder (next to `press-fit.py`).
+Copy the rust binary (`target/release/press-fit` / or `press-fit.exe`) into the same folder (next to `press-fit.py`).
 
 
 ### 3. copy icons
 
-Copy the content of `icons/` to:
+Copy the contents of `icons/` to:
 
 ```
 Mac: ~/Library/Application Support/org.inkscape.Inkscape/config/inkscape/icons/
@@ -114,7 +124,9 @@ insert this:
 </child>
 ```
 
-Done. You can start using Inkscape, 5 buttons have been added to your commands toolbar.
+Done.
+
+You can start using Inkscape, 5 buttons have been added to your commands toolbar.
 
 
 #### Optional
@@ -130,3 +142,33 @@ Alternatively, you can use this instead of the 4 direction buttons:
   </object>
 </child>
 ```
+
+
+## Install (symlink)
+
+In short, instead of copying all files, you create a symlink (`ln`) for each file.
+Symlinks only reference the original file (those in the press-fit git directory you downloaded) and are updated automatically.
+Refer to the main install steps for full file paths.
+
+If you move or rename your git directory, you need to repeat these steps, so place the git directory somewhere safe.
+
+Open your shell / terminal:
+
+1. Copy the rust binary (step 1) to `path-to-git/extension/` OR run:  
+   `cd path-to-git; cp target/release/press-fit extension`
+2. Navigate to `.../inkscape/extensions/` (step 2) and run:  
+   `ln -s "path-to-git/extension/" press-fit`
+3. Navigate to `.../inkscape/icons/` (step 3) and run:  
+   `for x in "path-to-git/icons/"*.svg; do ln -s "$x"; done`  
+   (note: `"*`, not `*"` ! ... or symlink each file individually)
+4. You still need to edit the `toolbar-commands.ui` manually (step 4),
+   but everything else will now link to the git repository you downloaded.
+
+
+## Updates
+
+- If you installed this extension via file copy, you need to replace the new files manually (repeat steps 1-3 from [Install](#install)).
+- If you followed the symlink steps above, all you need to do is `git pull` to get the newest changes.
+- You only need to recompile the rust binary (step 1), if the version number in the rust code changes.
+- Read the `CHANGELOG` for any noticable changes.
+
