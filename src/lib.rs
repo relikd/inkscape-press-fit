@@ -508,13 +508,14 @@ pub fn contours_for_objects(
 
     // front-line for obstacle objects
 
-    let limit = single_mo.iter().filter_map(|x| *x).reduce(oo_extremum)?;
-    let limits: Vec<(f64, f64)> = match direction {
-        Direction::Right | Direction::Down =>
-            single_mo.iter().map(|x| (x.unwrap_or(limit), f64::MAX)).collect(),
-        Direction::Left | Direction::Up =>
-            single_mo.iter().map(|x| (f64::MIN, x.unwrap_or(limit))).collect(),
-    };
+    let minimum = single_mo.iter().filter_map(|x| *x).reduce(oo_extremum)?;
+    let limits = fill_edges_and_gaps(
+        &single_mo,
+        minimum,
+        match direction {
+            Direction::Right | Direction::Down => |x| (x, f64::MAX),
+            Direction::Left | Direction::Up => |x| (f64::MIN, x),
+        });
 
     let multi_oo: Vec<Contour> = result.oo
         .iter()
@@ -559,6 +560,25 @@ pub fn consolidate_contours(
     }
 
     combined
+}
+
+fn fill_edges_and_gaps<T>(vec: &[Option<f64>], middle: f64, func: fn (f64) -> T) -> Vec<T> {
+    let first = vec.iter().position(Option::is_some).unwrap();
+    let last = vec.iter().rposition(Option::is_some).unwrap();
+
+    let first_val = vec[first].unwrap();
+    let last_val = vec[last].unwrap();
+
+    vec
+        .iter()
+        .enumerate()
+        .map(|(i, val)| match val {
+            Some(val) => func(*val),
+            None if i < first => func(first_val),
+            None if i > last => func(last_val),
+            None => func(middle),
+        })
+        .collect()
 }
 
 // minimum gap with padding
