@@ -1,4 +1,4 @@
-__version__ = '2026-11-27'
+__version__ = '2026-11-29'
 
 import os
 import json
@@ -71,7 +71,7 @@ class PressFitter(inkex.EffectExtension):
             gap = self.call_tool(cfg.pad('px'))
         except (subprocess.CalledProcessError, ValueError, OSError) as error:
             detail = getattr(error, 'stderr', '') or str(error)
-            inkex.errormsg(f'ERROR: {detail.strip()}')
+            inkex.utils.errormsg(f'ERROR: {detail.strip()}')
             return
 
         if gap < 0.0:  # if -1, no other objects / obstacles found
@@ -89,8 +89,6 @@ class PressFitter(inkex.EffectExtension):
                 self.move((0, -gap))
             elif self.options.action == 'down':
                 self.move((0, gap))
-
-        # inkex.utils.errormsg('')
 
     def dist_to_border(self, direction: str, padding: float) \
             -> tuple[float, float]:
@@ -116,6 +114,9 @@ class PressFitter(inkex.EffectExtension):
             'interval': self.options.interval,
             'tolerance': self.options.tolerance,
         }
+
+        # Path(__file__).with_name('debug.txt').write_text(
+        #     json.dumps(request, indent='  '), 'utf8')
 
         completed = subprocess.run(  # noqa: S603
             [binary_path()],
