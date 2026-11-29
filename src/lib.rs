@@ -39,14 +39,15 @@ pub struct PreprocessResult<'a> {
     pub mo: Vec<&'a Path>,
     /// obstacle objects
     pub oo: Vec<&'a Path>,
-    /// bounds of mo
-    pub mo_bounds: Bounds,
+    /// scanline range
+    pub range: (f64, f64),
 }
 
 pub fn preprocess<'a>(
     tree: &'a Tree,
     selected_ids: &[String],
     direction: Direction,
+    padding: f64,
 ) -> Option<PreprocessResult<'a>> {
     let selected_ids: Vec<&str> = selected_ids.iter().map(String::as_str).collect();
     let mut mo = Vec::new();
@@ -56,7 +57,7 @@ pub fn preprocess<'a>(
         tree.root(), false, &selected_ids, &mut mo, &mut obstacles,
     );
 
-    let mo_bounds = mo
+    let mut mo_bounds = mo
         .iter()
         .filter_map(|node| node.abs_bounding_box().map(Bounds::from_rect))
         .reduce(|a, b| Bounds {
@@ -66,7 +67,26 @@ pub fn preprocess<'a>(
             max_y: a.max_y.max(b.max_y),
         })?;
 
-    let is_ahead: fn(Bounds, Bounds) -> bool = match direction {
+    // start / end points of scanline
+    let range = match direction {
+        Direction::Left | Direction::Right => (mo_bounds.min_y, mo_bounds.max_y),
+        Direction::Up | Direction::Down => (mo_bounds.min_x, mo_bounds.max_x),
+    };
+
+    // extend bounds to include padding
+    let pad = padding.max(0.0);
+    match direction {
+        Direction::Left | Direction::Right => {
+            mo_bounds.min_y -= pad;
+            mo_bounds.max_y += pad;
+        },
+        Direction::Up | Direction::Down => {
+            mo_bounds.min_x -= pad;
+            mo_bounds.max_x += pad;
+        },
+    };
+
+    let is_ahead = match direction {
         Direction::Right => is_ahead_right,
         Direction::Left => is_ahead_left,
         Direction::Down => is_ahead_down,
@@ -78,11 +98,11 @@ pub fn preprocess<'a>(
         .filter(|node| {
             node.abs_bounding_box()
                 .map(Bounds::from_rect)
-                .is_some_and(|obstacle_bounds| is_ahead(mo_bounds, obstacle_bounds))
+                .is_some_and(|oo_bounds| is_ahead(mo_bounds, oo_bounds))
         })
         .collect();
 
-    Some(PreprocessResult { mo, oo, mo_bounds })
+    Some(PreprocessResult { mo, oo, range })
 }
 
 fn split_moving_and_obstacles<'a>(
@@ -455,11 +475,7 @@ pub fn contours_for_objects(
         0.2
     };
 
-    let (start, end) = match direction {
-        Direction::Right | Direction::Left => (result.mo_bounds.min_y, result.mo_bounds.max_y),
-        Direction::Up | Direction::Down => (result.mo_bounds.min_x, result.mo_bounds.max_x),
-    };
-
+    let (start, end) = result.range;
     let count = ((end - start) / interval).floor() as usize + 1;
     let scanlines: Vec<f64> = (0..count)
         .map(|index| start + index as f64 * interval)
