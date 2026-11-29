@@ -1,14 +1,8 @@
-// version: 2026-11-27
+// version: 2026-11-29
 use serde::Deserialize;
 use std::io::{self, Read};
-use usvg::{Options, Tree};
 
-use press_fit::{
-    Direction,
-    contours_for_objects,
-    preprocess,
-    translation_until_padding,
-};
+use press_fit::{Direction, cli};
 
 
 #[derive(Deserialize)]
@@ -51,28 +45,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     io::stdin().read_to_string(&mut input_json)?;
 
     let input: Input = serde_json::from_str(&input_json)?;
-    let tree = Tree::from_str(&input.svg, &Options::default())?;
-
-    let Some(preprocessed) = preprocess(&tree, &input.selected_ids, input.direction) else {
-        println!("-1");
-        return Ok(())
-    };
-
-    let gap = contours_for_objects(
-        &preprocessed,
+    let gap = cli(
+        input.svg,
+        input.selected_ids,
         input.direction,
+        input.padding,
         input.interval,
         input.tolerance,
-    )
-    .and_then(|contours| {
-        translation_until_padding(
-            contours,
-            input.direction,
-            input.interval,
-            input.padding,
-        )
-    })
-    .unwrap_or(-1.0);
+    ).unwrap_or(-1.0);
 
     println!("{gap}");
     Ok(())

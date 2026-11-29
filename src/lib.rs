@@ -1,6 +1,6 @@
-// version: 2026-11-27
+// version: 2026-11-29
 use serde::Deserialize;
-use usvg::{Node, Path, Tree};
+use usvg::{Node, Options, Path, Tree};
 use usvg::tiny_skia_path::PathSegment;
 use usvg::tiny_skia_path::Point as SkiaPt;
 
@@ -566,4 +566,49 @@ pub fn translation_until_padding(
     }
 
     limit
+}
+
+// main entry point
+
+pub fn cli(
+    svg: String,
+    selected_ids: Vec<String>,
+    direction: Direction,
+    padding: f64,
+    interval: f64,
+    tolerance: f64,
+) -> Option<f64> {
+    let tree = Tree::from_str(&svg, &Options::default()).ok()?;
+    
+    let preprocessed = preprocess(
+        &tree,
+        &selected_ids,
+        direction,
+        padding,
+    )?;
+
+    let contours = contours_for_objects(
+        &preprocessed,
+        direction,
+        interval,
+        tolerance,
+    )?;
+
+    // let mo: Vec<_> = contours.mo.iter().map(|x| x.unwrap_or(-1.0) as i64).collect();
+    // let oo: Vec<_> = contours.oo.iter().map(|x| x.unwrap_or(-1.0) as i64).collect();
+    // eprintln!("range:");
+    // eprintln!("{:?}", preprocessed.range);
+    // eprintln!("mo:");
+    // eprintln!("{:?}", mo);
+    // eprintln!("oo:");
+    // eprintln!("{:?}", oo);
+
+    let gap = translation_until_padding(
+        contours,
+        direction,
+        interval,
+        padding,
+    );
+
+    gap
 }
