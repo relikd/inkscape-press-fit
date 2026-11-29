@@ -377,6 +377,30 @@ fn flatten_cubic(
 
 // scanline
 
+/// return points between with interval (always includes end)
+fn discretize(start: f64, end: f64, interval: f64) -> Vec<f64> {
+    std::iter::successors(Some(start), move |&current| Some(current + interval))
+        .take_while(|&point| point < end)
+        .chain(std::iter::once(end))
+        .collect()
+}
+
+/// interval points incl. original start and end without padding
+fn gen_scanlines(start: f64, end: f64, interval: f64, padding: f64) -> Vec<f64> {
+    let interval = if interval.is_finite() && interval > 0.0 {
+        interval
+    } else {
+        0.2
+    };
+    let pad = padding.max(0.0);
+
+    discretize(start - pad, start, interval)
+        .into_iter()
+        .chain(discretize(start, end, interval).into_iter().skip(1))
+        .chain(discretize(end, end + pad, interval).into_iter().skip(1))
+        .collect()
+}
+
 pub fn contour_values(
     node: &usvg::Path,
     scanlines: &[f64],
@@ -465,27 +489,10 @@ pub struct ContourResults {
 
 pub fn contours_for_objects(
     result: &PreprocessResult<'_>,
+    scanlines: &[f64],
     direction: Direction,
-    interval: f64,
     tolerance: f64,
 ) -> Option<ContourResults> {
-    let interval = if interval.is_finite() && interval > 0.0 {
-        interval
-    } else {
-        0.2
-    };
-
-    let (start, end) = result.range;
-    let count = ((end - start) / interval).floor() as usize + 1;
-    let scanlines: Vec<f64> = (0..count)
-        .map(|index| start + index as f64 * interval)
-        .chain(
-            // always include end point
-            std::iter::once(end)
-                .filter(|_| start + (count - 1) as f64 * interval < end),
-        )
-        .collect();
-
     let (mo_extremum, oo_extremum): (fn(f64, f64) -> f64, fn(f64, f64) -> f64) = match direction {
         Direction::Right | Direction::Down => (f64::max, f64::min),
         Direction::Left | Direction::Up => (f64::min, f64::max),
@@ -603,10 +610,13 @@ pub fn cli(
         padding,
     )?;
 
+    let (start, end) = preprocessed.range;
+    let scanlines = gen_scanlines(start, end, interval, padding);
+
     let contours = contours_for_objects(
         &preprocessed,
+        &scanlines,
         direction,
-        interval,
         tolerance,
     )?;
 
