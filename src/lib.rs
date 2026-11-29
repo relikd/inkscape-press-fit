@@ -57,6 +57,9 @@ pub fn preprocess<'a>(
         tree.root(), false, &selected_ids, &mut mo, &mut obstacles,
     );
 
+    // let xx: Vec<_> = obstacles.iter().map(|x| x.id()).collect();
+    // eprintln!("obstacle ids: {:?}", xx);
+
     let mut mo_bounds = mo
         .iter()
         .filter_map(|node| node.abs_bounding_box().map(Bounds::from_rect))
@@ -406,24 +409,9 @@ pub fn contour_values(
     scanlines: &[f64],
     direction: Direction,
     tolerance: f64,
-    mo_front: Option<Contour>,
+    limits: &[(f64, f64)],
     extremum: fn(f64, f64) -> f64,
 ) -> Contour {
-    let limits: Vec<Option<(f64, f64)>> = match direction {
-        Direction::Right | Direction::Down =>
-            mo_front
-                .unwrap_or_else(|| vec![Some(f64::MIN); scanlines.len()])
-                .iter()
-                .map(|value| value.map(|v| (v, f64::MAX)))
-                .collect(),
-        Direction::Left | Direction::Up =>
-            mo_front
-                .unwrap_or_else(|| vec![Some(f64::MAX); scanlines.len()])
-                .iter()
-                .map(|value| value.map(|v| (f64::MIN, v)))
-                .collect(),
-    };
-
     match direction {
         Direction::Right | Direction::Left => {
             values_by_scanline(node, scanlines, tolerance, extremum, limits, |y, a, b| {
@@ -457,15 +445,14 @@ fn values_by_scanline(
     scanlines: &[f64],
     tolerance: f64,
     extremum: fn(f64, f64) -> f64,
-    limits: Vec<Option<(f64, f64)>>,
+    limits: &[(f64, f64)],
     intersection: impl Fn(f64, Point, Point) -> Option<f64>,
 ) -> Contour {
     let polylines = path_polylines(node, tolerance);
     return scanlines
         .iter()
         .zip(limits)
-        .map(|(&scan, lim)| {
-            let (low, high) = lim?;
+        .map(|(&scan, &(low, high))| {
             polylines
                 .iter()
                 .flat_map(|line| line.windows(2))
@@ -482,7 +469,6 @@ fn values_by_scanline(
 
 #[derive(Debug)]
 pub struct ContourResults {
-    pub scanlines: Vec<f64>,
     pub mo: Contour,
     pub oo: Contour,
 }
@@ -498,30 +484,57 @@ pub fn contours_for_objects(
         Direction::Left | Direction::Up => (f64::min, f64::max),
     };
 
+    // determine front-most scanline for moving object
+
+    let limits: Vec<(f64, f64)> = std::iter::repeat((f64::MIN, f64::MAX)).take(scanlines.len()).collect();
+
     let multi_mo: Vec<Contour> = result.mo
         .iter()
-        .map(|node| contour_values(node, &scanlines, direction, tolerance, None, mo_extremum))
+        .map(|node| contour_values(
+            node,
+            scanlines,
+            direction,
+            tolerance,
+            &limits,
+            mo_extremum,
+        ))
         .collect();
 
     if multi_mo.is_empty() {
         return None;
     }
+
     let single_mo = consolidate_contours(multi_mo, mo_extremum);
+
+    // front-line for obstacle objects
+
+    let limit = single_mo.iter().filter_map(|x| *x).reduce(oo_extremum)?;
+    let limits: Vec<(f64, f64)> = match direction {
+        Direction::Right | Direction::Down =>
+            single_mo.iter().map(|x| (x.unwrap_or(limit), f64::MAX)).collect(),
+        Direction::Left | Direction::Up =>
+            single_mo.iter().map(|x| (f64::MIN, x.unwrap_or(limit))).collect(),
+    };
 
     let multi_oo: Vec<Contour> = result.oo
         .iter()
-        .map(|node| contour_values(node, &scanlines, direction, tolerance, Some(single_mo.clone()), oo_extremum))
+        .map(|node| contour_values(
+            node,
+            scanlines,
+            direction,
+            tolerance,
+            &limits,
+            oo_extremum),
+        )
         .collect();
 
     if multi_oo.is_empty() {
         return None;
     }
 
-    Some(ContourResults {
-        scanlines,
-        mo: single_mo,
-        oo: consolidate_contours(multi_oo, oo_extremum),
-    })
+    let single_oo = consolidate_contours(multi_oo, oo_extremum);
+
+    Some(ContourResults { mo: single_mo, oo: single_oo })
 }
 
 pub fn consolidate_contours(
