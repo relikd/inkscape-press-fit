@@ -14,3 +14,7 @@ check_untyped_defs = true
 warn_return_any = true
 show_error_codes = true
 warn_unused_ignores = true
+mypy_path = [
+	# resolves to Inkscape.app/Contents/Resources/share/inkscape/extensions/
+	"$STUBS_DIR/inkscape/extensions",
+]
