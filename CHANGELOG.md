@@ -5,10 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project does adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.1] – 2026-12-02
+Fixed:
+- Show warning if no objects are selected
+
+
 ## [1.1.0] – 2026-11-29
 You need to recompile rust.
 
-### Fixed:
+Fixed:
 - Boundary box for `is_ahead` check now includes padding
 - Contour line check is expanded to include padding
 - Improved range check to not include object lines behind the moving object.
@@ -18,5 +23,6 @@ You need to recompile rust.
 Initial release
 
 
+[1.1.1]: https://github.com/relikd/inkscape-press-fit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/relikd/inkscape-press-fit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/relikd/inkscape-press-fit/tree/v1.0.0

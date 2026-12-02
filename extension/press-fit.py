@@ -65,6 +65,10 @@ class PressFitter(inkex.EffectExtension):
             ).save()
             return
 
+        if not self.svg.selection:
+            inkex.utils.errormsg('No objects selected.')
+            return
+
         cfg = Settings.load()
 
         try:
