@@ -1,4 +1,4 @@
-// version: 2026-11-29
+// version: 2026-12-03
 use serde::Deserialize;
 use std::io::{self, Read};
 
@@ -34,6 +34,10 @@ fn default_padding() -> f64 {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--version") {
+        println!("{}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if let Err(error) = run() {
         eprintln!("{error}");
         std::process::exit(1);
