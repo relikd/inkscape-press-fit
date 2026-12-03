@@ -66,9 +66,14 @@ ask_install_method() {
 	echo '            (this install dir must stay at exactly this place)'
 	echo
 	echo 'In either case, you can re-run this install script to change it later on.'
-	printf '[C/s]: '
+	if [ -L "$USER_DATA/extensions/$ADDON_NAME" ]; then
+		fallback=symlink
+	else
+		fallback=copy
+	fi
+	printf "(default: %s): " $fallback
 	read -r ans
-	case "$ans" in
+	case "${ans:-$fallback}" in
 	  [sS]*) METHOD='symlink';;
 	  *) METHOD='copy';;
 	esac
@@ -143,7 +148,11 @@ auto_recompile() {
 	# if windows, append .exe
 	toml_ver=$(grep version Cargo.toml | head -n 1 | cut -d'"' -f2)
 	BINARY_SRC_PATH="target/release/$binary_name"
-	BINARY_DST_PATH=$USER_DATA/extensions/$ADDON_NAME/$binary_name
+	if [ $METHOD = 'symlink' ]; then
+		BINARY_DST_PATH=extension/$binary_name
+	else
+		BINARY_DST_PATH=$USER_DATA/extensions/$ADDON_NAME/$binary_name
+	fi
 	if [ -x "$BINARY_DST_PATH" ]; then
 		installed_ver=$(echo | "$BINARY_DST_PATH" --version 2>/dev/null)
 	else
