@@ -96,11 +96,13 @@ install_icons() {
 	done
 }
 
-copy_system_toolbar() {
+copy_system_ui() {
 	if [ ! -e "$USER_DATA/ui/$1" ]; then
-		if ! detect_system_data_dir; then
-			echo "ERROR: Could not copy inkscape toolbar '$1'" >&2
-			exit 1
+		if [ ! -d "$SYSTEM_DATA" ]; then
+			if ! detect_system_data_dir; then
+				echo "ERROR: Could not find inkscape toolbar '$1'" >&2
+				exit 1
+			fi
 		fi
 
 		mkdir -p "$USER_DATA/ui"
@@ -108,8 +110,8 @@ copy_system_toolbar() {
 	fi
 }
 
-insert_in_toolbar() {
-	python3 - "$USER_DATA/ui/$1" "$2" <<'PY'
+install_ui() {
+	python3 - "$USER_DATA/ui/$1" "ui/$1" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -125,9 +127,9 @@ target_ids = {value.strip() for value in re.findall(pattern, target_text, re.S)}
 if not snippet_ids.intersection(target_ids):
     before, after = target_text.rsplit("</object>", 1)
     target.write_text(before + snippet.rstrip() + "\n  </object>" + after)
-    print('Toolbar: new buttons added.')
+    print(f'ui/{target.name}: new buttons added.')
 else:
-    print('Toolbar: already up-to-date.')
+    print(f'ui/{target.name}: already up-to-date.')
 PY
 }
 
@@ -155,7 +157,9 @@ install_extension
 if [ -d icons ]; then
 	install_icons
 fi
-if [ -e toolbar-buttons.xml ]; then
-	copy_system_toolbar toolbar-commands.ui
-	insert_in_toolbar toolbar-commands.ui toolbar-buttons.xml
-fi
+
+for file in ui/*.ui; do
+	[ -f "$file" ] || continue
+	copy_system_ui "$(basename "$file")"
+	install_ui "$(basename "$file")"
+done
