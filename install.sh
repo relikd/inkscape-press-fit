@@ -1,119 +1,120 @@
 #!/bin/sh
 ADDON_NAME=press-fit
 
-# set -eu
-
 cd "$(dirname "$0")" || exit 1
 
-############################
-# detect inkscape user path
-############################
+OS=$(uname -s)
 
-os=$(uname -s)
+##############################################
+# detect inkscape user paths & helper methods
+##############################################
 
-if [ "$os" = Darwin ]; then
-	bundle=$(mdfind "kMDItemCFBundleIdentifier == 'org.inkscape.Inkscape'" | head -n 1)
-	inkscape="$bundle/Contents/MacOS/inkscape"
-elif [ "$os" = Linux ]; then
-	inkscape=$(command -v inkscape 2>/dev/null || true)
-else
-	echo 'Unsupported operating system. Follow manual installation steps.' >&2
-	exit 1
-fi
-
-if [ ! -x "$inkscape" ]; then
-	echo 'Inkscape binary not found. Follow manual installation steps.' >&2
-	exit 1
-fi
-
-user_data=$("$inkscape" --user-data-directory 2>/dev/null | tail -n 1)
-
-if [ "$os" = Linux ] && [ ! -d "$user_data" ]; then
-	if [ -d "$HOME/.config/inkscape" ]; then
-		user_data="$HOME/.config/inkscape"
-	elif [ -d "$HOME/.inkscape" ]; then
-		user_data="$HOME/.inkscape"
-	fi
-fi
-
-if [ ! -d "$user_data" ] ; then
-	echo "Inkscape data directory not found. Follow manual installation steps." >&2
-	exit 1
-fi
-
-########################
-# actual install
-########################
-
-user_extension=$user_data/extensions/$ADDON_NAME
-
-if [ -e "$user_extension" ]; then
-	printf 'Addon already exists. Overwrite? [Y/n] '
-	read -r answer
-	case "$answer" in
-		[nN]*) echo "Abort"; exit 0 ;;
-		*) ;;
-	esac
-fi
-
-printf 'Install extension by [C]opy or [s]ymlink? '
-read -r method
-case "$method" in
-  [sS]*) symlink=true;;
-  *) symlink=false;;
-esac
-
-mkdir -p "$user_data/extensions" "$user_data/icons"
-
-rm -rf "${user_data:-}/extensions/$ADDON_NAME"
-if $symlink; then
-	ln -s "$PWD/extension" "$user_extension"
-else
-	cp -R extension "$user_extension"
-fi
-
-for x in icons/*.svg; do
-	rm -rf "${user_data:-}/$x"
-	if $symlink; then
-		ln -s "$PWD/$x" "$user_data/$x"
+detect_inkscape_binary() {
+	if [ "$OS" = Darwin ]; then
+		bundle=$(mdfind "kMDItemCFBundleIdentifier == 'org.inkscape.Inkscape'" | head -n 1)
+		INKSCAPE_BINARY="$bundle/Contents/MacOS/inkscape"
+	elif [ "$OS" = Linux ]; then
+		INKSCAPE_BINARY=$(command -v inkscape 2>/dev/null || true)
 	else
-		cp "$x" "$user_data/$x"
-	fi
-done
-
-
-###########################
-# install commands toolbar
-###########################
-
-user_toolbar=$user_data/ui/toolbar-commands.ui
-
-if [ ! -e "$user_toolbar" ]; then
-	system_data=$("$inkscape" --system-data-directory 2>/dev/null | tail -n 1)
-
-	if [ "$os" = Linux ] && [ ! -d "$system_data" ]; then
-		if [ -d /usr/share/inkscape ]; then
-			system_data=/usr/share/inkscape
-		elif [ -d /usr/local/share/inkscape ]; then
-			system_data=/usr/local/share/inkscape
-		fi
-	fi
-
-	if [ -d "$system_data" ]; then
-		mkdir -p "$user_data/ui"
-		cp "$system_data/ui/toolbar-commands.ui" "$user_toolbar" || exit 1
-	else
-		echo 'ERROR: Could not copy inkscape "toolbar-commands.ui"' >&2
+		echo 'Unsupported operating system. Follow manual installation steps.' >&2
 		exit 1
 	fi
-fi
+	[ -x "$INKSCAPE_BINARY" ]
+}
 
-python3 - "$user_toolbar" <<'PY'
+detect_user_data_dir() {
+	USER_DATA=$("$INKSCAPE_BINARY" --user-data-directory 2>/dev/null | tail -n 1)
+
+	if [ "$OS" = Linux ] && [ ! -d "$USER_DATA" ]; then
+		if [ -d "$HOME/.config/inkscape" ]; then
+			USER_DATA="$HOME/.config/inkscape"
+		elif [ -d "$HOME/.inkscape" ]; then
+			USER_DATA="$HOME/.inkscape"
+		fi
+	fi
+	[ -d "$USER_DATA" ]
+}
+
+detect_system_data_dir() {
+	SYSTEM_DATA=$("$INKSCAPE_BINARY" --system-data-directory 2>/dev/null | tail -n 1)
+
+	if [ "$OS" = Linux ] && [ ! -d "$SYSTEM_DATA" ]; then
+		if [ -d /usr/share/inkscape ]; then
+			SYSTEM_DATA=/usr/share/inkscape
+		elif [ -d /usr/local/share/inkscape ]; then
+			SYSTEM_DATA=/usr/local/share/inkscape
+		fi
+	fi
+	[ -d "$SYSTEM_DATA" ]
+}
+
+ask_overwrite() {
+	printf 'Addon already exists. Overwrite? [Y/n] '
+	read -r ans
+	case "$ans" in
+		[nN]*) echo 'Abort'; exit 0;;
+		*) ;;
+	esac
+}
+
+ask_install_method() {
+	echo 'How do you want to install this addon?'
+	echo ' [c]opy:    Assets are copied (standalone install).'
+	echo '            (this install dir can be deleted afterwards)'
+	echo ' [s]ymlink: Assets are linked and automatically updated.'
+	echo '            Usually "git pull" is enough to update the addon.'
+	echo '            (this install dir must stay at exactly this place)'
+	echo
+	echo 'In either case, you can re-run this install script to change it later on.'
+	printf '[C/s]: '
+	read -r ans
+	case "$ans" in
+	  [sS]*) METHOD='symlink';;
+	  *) METHOD='copy';;
+	esac
+}
+
+install_extension() {
+	mkdir -p "$USER_DATA/extensions"
+	rm -rf "$USER_DATA/extensions/$ADDON_NAME"
+	if [ $METHOD = 'symlink' ]; then
+		ln -s "$PWD/extension" "$USER_DATA/extensions/$ADDON_NAME"
+	else
+		cp -R extension "$USER_DATA/extensions/$ADDON_NAME"
+	fi
+}
+
+install_icons() {
+	mkdir -p "$USER_DATA/icons"
+	for x in icons/*.svg; do
+		rm -rf "${USER_DATA:-}/$x"
+		if [ $METHOD = 'symlink' ]; then
+			ln -s "$PWD/$x" "$USER_DATA/$x"
+		else
+			cp "$x" "$USER_DATA/$x"
+		fi
+	done
+}
+
+copy_system_toolbar() {
+	if [ ! -e "$USER_DATA/ui/$1" ]; then
+		if ! detect_system_data_dir; then
+			echo "ERROR: Could not copy inkscape toolbar '$1'" >&2
+			exit 1
+		fi
+
+		mkdir -p "$USER_DATA/ui"
+		cp "$SYSTEM_DATA/ui/$1" "$USER_DATA/ui/$1" || exit 1
+	fi
+}
+
+insert_in_toolbar() {
+	python3 - "$USER_DATA/ui/$1" "$2" <<'PY'
 import re
 import sys
 from pathlib import Path
 
-snippet = Path("toolbar-buttons.xml").read_text()
+snippet = Path(sys.argv[2]).read_text()
 target = Path(sys.argv[1])
 target_text = target.read_text()
 
@@ -128,3 +129,33 @@ if not snippet_ids.intersection(target_ids):
 else:
     print('Toolbar: already up-to-date.')
 PY
+}
+
+
+###################
+# main entry point
+###################
+
+if ! detect_inkscape_binary; then
+	echo 'Inkscape binary not found. Follow manual installation steps.' >&2
+	exit 1
+fi
+
+if ! detect_user_data_dir; then
+	echo "Inkscape data directory not found. Follow manual installation steps." >&2
+	exit 1
+fi
+
+if [ -e "$USER_DATA/extensions/$ADDON_NAME" ]; then
+	ask_overwrite
+fi
+ask_install_method
+install_extension
+
+if [ -d icons ]; then
+	install_icons
+fi
+if [ -e toolbar-buttons.xml ]; then
+	copy_system_toolbar toolbar-commands.ui
+	insert_in_toolbar toolbar-commands.ui toolbar-buttons.xml
+fi
