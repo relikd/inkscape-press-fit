@@ -1,5 +1,5 @@
 #!/bin/sh
-ADDON_NAME=press-fit
+ADDON_NAME=relikd-press-fit
 
 cd "$(dirname "$0")" || exit 1
 
@@ -129,8 +129,45 @@ if not snippet_ids.intersection(target_ids):
     target.write_text(before + snippet.rstrip() + "\n  </object>" + after)
     print(f'ui/{target.name}: new buttons added.')
 else:
-    print(f'ui/{target.name}: already up-to-date.')
+    print(f'ui/{target.name}: up-to-date.')
 PY
+}
+
+
+######################
+# compile rust binary
+######################
+
+auto_recompile() {
+	binary_name=$(grep name Cargo.toml | head -n 1 | cut -d'"' -f2)
+	# if windows, append .exe
+	toml_ver=$(grep version Cargo.toml | head -n 1 | cut -d'"' -f2)
+	BINARY_SRC_PATH="target/release/$binary_name"
+	BINARY_DST_PATH=$USER_DATA/extensions/$ADDON_NAME/$binary_name
+	if [ -x "$BINARY_DST_PATH" ]; then
+		installed_ver=$(echo | "$BINARY_DST_PATH" --version 2>/dev/null)
+	else
+		installed_ver=0
+	fi
+	# check if both versions match
+	if [ "$installed_ver" != "$toml_ver" ]; then
+		echo 'Rust-binary: re-compiling ...'
+		cargo build --release || exit 1
+		return
+	elif [ $METHOD = 'copy' ]; then
+		mkdir -p target/release
+		cp "$BINARY_DST_PATH" "$BINARY_SRC_PATH"
+	else
+		BINARY_SRC_PATH=''
+	fi
+	echo 'Rust-binary: up-to-date'
+}
+
+install_binary() {
+	if [ -e "$BINARY_SRC_PATH" ]; then
+		cp "$BINARY_SRC_PATH" "$BINARY_DST_PATH"
+		rm -rf target
+	fi
 }
 
 
@@ -151,8 +188,13 @@ fi
 if [ -e "$USER_DATA/extensions/$ADDON_NAME" ]; then
 	ask_overwrite
 fi
+
 ask_install_method
+echo "using: $METHOD"
+
+auto_recompile
 install_extension
+install_binary
 
 if [ -d icons ]; then
 	install_icons
