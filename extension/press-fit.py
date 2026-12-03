@@ -1,4 +1,4 @@
-__version__ = '2026-11-29'
+__version__ = '2026-12-02'
 
 import os
 import json
