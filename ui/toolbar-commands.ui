@@ -80,6 +80,7 @@
     </child>
   </object>
   <object class="GtkMenuButton">
+    <property name="tooltip-text">Press-Fit Align</property>
     <property name="direction">left</property>
     <property name="popover">relikd_pressfit_popup</property>
     <child>
