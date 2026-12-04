@@ -1,11 +1,14 @@
 <!-- START: relikd/press-fit -->
 <child>
   <object class="GtkFrame">
+    <property name="margin-bottom">4</property>
     <style>
       <class name="flat"/>
     </style>
     <child type="label">
       <object class="GtkLabel">
+        <property name="margin-top">2</property>
+        <property name="margin-bottom">2</property>
         <property name="label" translatable="yes">Press-Fit Align</property>
         <attributes>
           <attribute name="weight" value="bold"/>
