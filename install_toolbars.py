@@ -61,7 +61,12 @@ for ui_file in (SCRIPT_DIR / 'ui').glob('*.ui'):
         start, end = idx, idx
         snippet += b'\n'
 
-    if data[start:end] != snippet:
+    old_data = data[start:end]
+    if b'<!--keep-->' in old_data:
+        print(f'ui/{name}: skipped.')
+        continue
+
+    if old_data != snippet:
         new_data = data[:start] + snippet + data[end:]
         (INK_USER / 'ui' / name).write_bytes(new_data)
         print(f'ui/{name}: written.')

@@ -4,7 +4,7 @@ ADDON_NAME=relikd-press-fit
 cd "$(dirname "$0")" || exit 1
 
 case $1 in
-	-f|-y|-q) DONT_ASK=true;;
+	-f|-y|-q|-u) DONT_ASK=true;;
 	*) DONT_ASK=false;;
 esac
 
