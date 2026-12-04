@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project does adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.2.1] – 2026-12-04
+Added:
+- Popup button for `toolbar-commands.ui`
+- Improved install script behavior for ui toolbar (replaces at existing snippets)
+- Adds `<!--keep-->` flag to prevent `.ui` overwrite
+
+Fixed:
+- Padding for label in align-and-distribute panel
+
+
 ## [1.2.0] – 2026-12-04
 You need to recompile rust.
 
@@ -34,6 +44,7 @@ Fixed:
 Initial release
 
 
+[1.2.1]: https://github.com/relikd/inkscape-press-fit/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/relikd/inkscape-press-fit/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/relikd/inkscape-press-fit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/relikd/inkscape-press-fit/compare/v1.0.0...v1.1.0
