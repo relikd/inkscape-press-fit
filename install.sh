@@ -3,11 +3,16 @@ ADDON_NAME=relikd-press-fit
 
 cd "$(dirname "$0")" || exit 1
 
-OS=$(uname -s)
+case $1 in
+	-f|-y|-q) DONT_ASK=true;;
+	*) DONT_ASK=false;;
+esac
 
 ##############################################
 # detect inkscape user paths & helper methods
 ##############################################
+
+OS=$(uname -s)
 
 detect_inkscape_binary() {
 	if [ "$OS" = Darwin ]; then
@@ -49,6 +54,9 @@ detect_system_data_dir() {
 }
 
 ask_overwrite() {
+	if $DONT_ASK; then
+		return
+	fi
 	printf 'Addon already exists. Overwrite? [Y/n] '
 	read -r ans
 	case "$ans" in
@@ -58,6 +66,15 @@ ask_overwrite() {
 }
 
 ask_install_method() {
+	if [ -L "$USER_DATA/extensions/$ADDON_NAME" ]; then
+		fallback=symlink
+	else
+		fallback=copy
+	fi
+	if $DONT_ASK; then
+		METHOD=$fallback
+		return
+	fi
 	echo 'How do you want to install this addon?'
 	echo ' [c]opy:    Assets are copied (standalone install).'
 	echo '            (this install dir can be deleted afterwards)'
@@ -66,11 +83,6 @@ ask_install_method() {
 	echo '            (this install dir must stay at exactly this place)'
 	echo
 	echo 'In either case, you can re-run this install script to change it later on.'
-	if [ -L "$USER_DATA/extensions/$ADDON_NAME" ]; then
-		fallback=symlink
-	else
-		fallback=copy
-	fi
 	printf "(default: %s): " $fallback
 	read -r ans
 	case "${ans:-$fallback}" in
@@ -101,43 +113,6 @@ install_icons() {
 	done
 }
 
-copy_system_ui() {
-	if [ ! -e "$USER_DATA/ui/$1" ]; then
-		if [ ! -d "$SYSTEM_DATA" ]; then
-			if ! detect_system_data_dir; then
-				echo "ERROR: Could not find inkscape toolbar '$1'" >&2
-				exit 1
-			fi
-		fi
-
-		mkdir -p "$USER_DATA/ui"
-		cp "$SYSTEM_DATA/ui/$1" "$USER_DATA/ui/$1" || exit 1
-	fi
-}
-
-install_ui() {
-	python3 - "$USER_DATA/ui/$1" "ui/$1" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-snippet = Path(sys.argv[2]).read_text()
-target = Path(sys.argv[1])
-target_text = target.read_text()
-
-pattern = r"""<property\s+name=["']action-name["']\s*>(.*?)</property>"""
-snippet_ids = {value.strip() for value in re.findall(pattern, snippet, re.S)}
-target_ids = {value.strip() for value in re.findall(pattern, target_text, re.S)}
-
-if not snippet_ids.intersection(target_ids):
-    before, after = target_text.rsplit("</object>", 1)
-    target.write_text(before + snippet.rstrip() + "\n  </object>" + after)
-    print(f'ui/{target.name}: new buttons added.')
-else:
-    print(f'ui/{target.name}: up-to-date.')
-PY
-}
-
 
 ######################
 # compile rust binary
@@ -160,7 +135,7 @@ auto_recompile() {
 	fi
 	# check if both versions match
 	if [ "$installed_ver" != "$toml_ver" ]; then
-		echo 'Rust-binary: re-compiling ...'
+		echo 'Rust-binary: compiling ...'
 		cargo build --release || exit 1
 		return
 	elif [ $METHOD = 'copy' ]; then
@@ -169,7 +144,7 @@ auto_recompile() {
 	else
 		BINARY_SRC_PATH=''
 	fi
-	echo 'Rust-binary: up-to-date'
+	echo 'Rust-binary: up-to-date.'
 }
 
 install_binary() {
@@ -187,19 +162,19 @@ install_binary() {
 if ! detect_inkscape_binary; then
 	echo 'Inkscape binary not found. Follow manual installation steps.' >&2
 	exit 1
-fi
-
-if ! detect_user_data_dir; then
-	echo "Inkscape data directory not found. Follow manual installation steps." >&2
+elif ! detect_user_data_dir; then
+	echo "Inkscape user-data directory not found. Follow manual installation steps." >&2
 	exit 1
 fi
+
+echo "Installing '$ADDON_NAME' ..."
 
 if [ -e "$USER_DATA/extensions/$ADDON_NAME" ]; then
 	ask_overwrite
 fi
 
 ask_install_method
-echo "using: $METHOD"
+echo "Install method: $METHOD"
 
 auto_recompile
 install_extension
@@ -209,8 +184,9 @@ if [ -d icons ]; then
 	install_icons
 fi
 
-for file in ui/*.ui; do
-	[ -f "$file" ] || continue
-	copy_system_ui "$(basename "$file")"
-	install_ui "$(basename "$file")"
-done
+if detect_system_data_dir; then
+	python3 install_toolbars.py "$USER_DATA" "$SYSTEM_DATA"
+else
+	echo "ERROR: Could not install ui toolbars." >&2
+	exit 1
+fi
