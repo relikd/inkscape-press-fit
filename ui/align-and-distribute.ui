@@ -45,24 +45,6 @@
             <property name="icon-name">press-fit-right-symbolic</property>
           </object>
         </child>
-        <!--
-          Use this if you prefer a single button instead of the four directions.
-          This button opens a popup where you can select the direction and click apply.
-          NOTE: Every time you perform an algin, the popup will be hidden by Inkscape.
-        -->
-        <!--
-        <child>
-          <object class="GtkToolButton">
-            <property name="tooltip-text">Press-Fit: Any</property>
-            <property name="action-name">app.de.relikd.press-fit.any</property>
-            <property name="icon-name">press-fit-any-symbolic</property>
-          </object>
-        </child>
-        -->
-        <!--
-          You can remove this "Settings" button if you want.
-          The settings are also accessible from the "Extensions" menu.
-        -->
         <child>
           <object class="GtkToolButton">
             <property name="tooltip-text">Press-Fit: Settings</property>

@@ -1,0 +1,93 @@
+<!-- START: relikd/press-fit -->
+<child>
+  <object class="GtkPopover" id="relikd_pressfit_popup">
+    <child>
+      <object class="GtkGrid">
+        <property name="visible">True</property>
+        <property name="halign">start</property>
+        <property name="valign">start</property>
+        <property name="margin-start">8</property>
+        <property name="margin-end">8</property>
+        <property name="margin-top">8</property>
+        <property name="margin-bottom">8</property>
+        <property name="row-spacing">4</property>
+        <property name="column-spacing">4</property>
+        <child>
+          <object class="GtkLabel">
+            <property name="visible">True</property>
+            <property name="margin-top">2</property>
+            <property name="margin-bottom">2</property>
+            <property name="label" translatable="yes">Press-Fit Align</property>
+            <attributes>
+              <attribute name="weight" value="bold"/>
+            </attributes>
+          </object>
+          <packing>
+            <property name="top-attach">1</property>
+            <property name="left-attach">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkGrid">
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkToolButton">
+                <property name="visible">True</property>
+                <property name="tooltip-text">Press-Fit: Left</property>
+                <property name="action-name">app.de.relikd.press-fit.left</property>
+                <property name="icon-name">press-fit-left-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToolButton">
+                <property name="visible">True</property>
+                <property name="tooltip-text">Press-Fit: Up</property>
+                <property name="action-name">app.de.relikd.press-fit.up</property>
+                <property name="icon-name">press-fit-up-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToolButton">
+                <property name="visible">True</property>
+                <property name="tooltip-text">Press-Fit: Down</property>
+                <property name="action-name">app.de.relikd.press-fit.down</property>
+                <property name="icon-name">press-fit-down-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToolButton">
+                <property name="visible">True</property>
+                <property name="tooltip-text">Press-Fit: Right</property>
+                <property name="action-name">app.de.relikd.press-fit.right</property>
+                <property name="icon-name">press-fit-right-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToolButton">
+                <property name="visible">True</property>
+                <property name="tooltip-text">Press-Fit: Settings</property>
+                <property name="action-name">app.de.relikd.press-fit.settings</property>
+                <property name="icon-name">press-fit-settings-symbolic</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="top-attach">2</property>
+            <property name="left-attach">1</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+  </object>
+  <object class="GtkMenuButton">
+    <property name="direction">left</property>
+    <property name="popover">relikd_pressfit_popup</property>
+    <child>
+      <object class="GtkImage">
+        <property name="icon-name">press-fit-symbolic</property>
+        <property name="visible">True</property>
+      </object>
+    </child>
+  </object>
+</child>
+<!-- END: relikd/press-fit -->
