@@ -4,16 +4,23 @@
   <id>de.relikd.press-fit.settings</id>
 
   <param name="action" type="string" gui-hidden="true">settings</param>
-  <param name="padding" type="float" min="0" max="10000" precision="2" _gui-text="Padding">0</param>
-  <param name="unit" type="optiongroup" appearance="minimal" _gui-text="Unit">
-    <option value="px">px</option>
-    <option value="mm">mm</option>
-    <option value="cm">cm</option>
-    <option value="in">in</option>
-    <option value="pt">pt</option>
-  </param>
-  <param name="interval" type="float" min="0.001" max="10000" precision="3" _gui-text="Sampling interval (px)">0.2</param>
-  <param name="tolerance" type="float" min="0.001" max="10000" precision="3" _gui-text="Curve tolerance (px)">0.05</param>
+
+  <hbox>
+    <param name="padding" type="float" min="0" max="10000" precision="4" _gui-text="Padding">0</param>
+    <param name="unit" type="optiongroup" appearance="minimal" gui-text="">
+      <option value="px">px</option>
+      <option value="mm">mm</option>
+      <option value="cm">cm</option>
+      <option value="in">in</option>
+      <option value="pt">pt</option>
+    </param>
+  </hbox>
+
+  <separator />
+
+  <label appearance="header">Advanced options:</label>
+  <param name="interval" type="float" min="0.001" max="10000" precision="3" _gui-text="Sampling interval">0.2</param>
+  <param name="tolerance" type="float" min="0.001" max="10000" precision="3" _gui-text="Curve tolerance">0.05</param>
 
   <effect needs-live-preview="false">
     <object-type>all</object-type>
