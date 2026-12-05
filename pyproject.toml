@@ -1,6 +1,6 @@
 [project]
 name = "inkscape-press-fit"
-version = "1.0.0"
+version = "1.2.1"
 requires-python = ">=3.9"
 
 [tool.zuban]
